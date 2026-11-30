@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "TabToBook: Save Articles as EPUB for E-readers",
+  "short_name": "TabToBook",
+  "version": "0.1.2",
+  "description": "Turn any web article into a clean EPUB in one click. Fix the title, drop images, then send it to your e-reader. Runs on your device.",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "Make an EPUB of this article",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus", "downloads"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "commands": {
+    "make-epub": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Make an EPUB of the current article"
+    }
+  }
+}

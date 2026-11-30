@@ -1,0 +1,8 @@
+https://en.wikipedia.org/wiki/Readability
+https://paulgraham.com/greatwork.html
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+https://www.bbc.co.uk/news/articles/cqdjv8xllvyyo
+https://www.theguardian.com/society/2026/oct/23/mrna-vaccine-melanoma-cancer-breakthrough-australia
+https://arstechnica.com/science/2026/10/a-1000-mile-cloud-on-mars-may-reveal-physics-never-seen-in-nature/
+https://simonwillison.net/2024/Dec/31/llms-in-2024/
+https://jvns.ca/blog/2024/11/18/how-to-import-a-javascript-library/

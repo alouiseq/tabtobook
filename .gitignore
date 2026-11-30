@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+e2e/browser-out/
+e2e/browser-results.jsonl
+e2e/node-results.json
+.env
+.env.*
+*.pem
+.DS_Store
+.vscode/
+.idea/

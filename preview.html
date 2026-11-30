@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TabToBook preview</title><link rel="stylesheet" href="/src/styles.css"></head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/icons/icon-48.png" alt="">TabToBook</div>
+  <a class="small" href="privacy.html" target="_blank">Privacy</a>
+</header>
+
+<div class="layout state ready">
+  <main class="paper">
+    <h1 class="doc-title" id="doc-title-view" hidden></h1>
+    <div class="meta"><span id="words"></span><br><a id="source" target="_blank" rel="noopener"></a></div>
+    <div id="article"></div>
+  </main>
+  <aside class="panel">
+    <section class="card">
+      <h2>Book details</h2>
+      <label class="field">Title<input id="title" maxlength="300"></label>
+      <label class="field">Author<input id="author" maxlength="200" placeholder="Optional"></label>
+      <label class="check"><input type="checkbox" id="include-images"> Include images</label>
+      <label class="check"><input type="checkbox" id="use-cover"> Use the lead image as the cover</label>
+      <p class="small" id="img-status"></p>
+      <div id="img-allow" hidden>
+        <button class="btn secondary small" id="img-allow-btn" type="button"></button>
+        <p class="small" id="img-allow-note"></p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Send to your e-reader</h2>
+      <div class="actions">
+        <button class="btn" id="download-open">Download EPUB &amp; open Amazon's upload page</button>
+        <button class="btn secondary" id="download">Download EPUB only</button>
+      </div>
+      <label class="field" style="margin-top:12px">Amazon store for Send to Kindle
+        <select id="region"></select></label>
+      <ol class="steps">
+        <li>Download the EPUB (it's built on this computer).</li>
+        <li>On Amazon's Send to Kindle page, sign in and drag the file in.</li>
+        <li>It appears in your Kindle library, on every device.</li>
+      </ol>
+      <button class="btn ghost small" id="open-amazon">Just open Amazon's page</button>
+    </section>
+    <section class="card" id="done" hidden>
+      <strong>Saved:</strong> <span id="done-name"></span><br>
+      <span class="small">Find it in your Downloads folder. Other e-readers (Kobo, Apple Books, PocketBook) open EPUB files directly.</span>
+    </section>
+    <button class="btn ghost small" id="discard">Discard and close</button>
+  </aside>
+</div>
+
+<div class="center state welcome">
+  <div class="card">
+    <h1>TabToBook is ready</h1>
+    <p>Open any article, then click the TabToBook button in your toolbar (pin it from the puzzle-piece menu), right-click the page, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>.</p>
+    <p>You'll get a clean preview where you can fix the title and author and leave out any image, then an EPUB file you can send to a Kindle with Amazon's own Send to Kindle page, or open on any other e-reader.</p>
+    <p class="small">Everything happens in your browser. TabToBook has no servers and no account, and collects nothing. <a href="privacy.html">Privacy policy</a>.</p>
+  </div>
+</div>
+
+<div class="center state missing">
+  <div class="card">
+    <h1>This preview has expired</h1>
+    <p>Previews are kept on your computer for 24 hours. Open the article again and click the TabToBook button.</p>
+  </div>
+</div>
+<script type="module" src="/src/preview.ts"></script>
+</body>
+</html>
