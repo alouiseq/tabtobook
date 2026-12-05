@@ -36,6 +36,10 @@ Required permissions: `activeTab`, `scripting`, `storage`, `contextMenus`, and `
 
 Questions: [privacy@tabtobook.app](mailto:privacy@tabtobook.app). Full policy: [tabtobook.app/privacy](https://tabtobook.app/privacy).
 
+## Changes
+
+- **0.1.3:** Books from pages with unusual table or date markup now stay EPUB-valid (for example Wikipedia's `<th scope="column">`, plus invalid `colspan`, free-text `<time datetime>`, and non-URL `cite` values). Word counts treat paragraph boundaries as spaces, so pages such as AO3 works are counted more accurately. AO3 (Archive of Our Own, a fan-fiction archive) works use the work title and author byline instead of the tab title and the site-wide "Organization for Transformative Works" meta author. No permission changes.
+
 ## License
 
 MIT © 2026 Alouise Quiatchon

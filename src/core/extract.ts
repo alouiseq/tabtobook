@@ -128,6 +128,34 @@ export function exposeMathML(doc: Document): void {
   }
 }
 
+const AO3_HOST = /(^|\.)(archiveofourown\.(org|com|net)|ao3\.org)$/i;
+
+/**
+ * Per-site title/author where the page's own metadata is known to be wrong.
+ * - AO3 (Archive of Our Own, a fan-fiction archive): <meta name="author"> is always "Organization for
+ *   Transformative Works" (the nonprofit that runs the site) and the tab title is "Work - Author - Fandom
+ *   [Archive of Our Own]". The work's real title and author(s) are in the work preface.
+ */
+export function siteMetadata(doc: Document, url: string): { title?: string; author?: string } {
+  let host = '';
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return {};
+  }
+  if (!AO3_HOST.test(host)) return {};
+  const clean = (s: string | null | undefined) => (s || '').replace(/\s+/g, ' ').trim();
+  const preface = doc.querySelector('#workskin .preface') || doc;
+  const title = clean(preface.querySelector('h2.title')?.textContent);
+  const byline = preface.querySelector('h3.byline');
+  const names = byline
+    ? Array.from(byline.querySelectorAll('a[rel="author"]')).map((a) => clean(a.textContent)).filter(Boolean)
+    : [];
+  // Anonymous / orphaned works have a byline without author links.
+  const author = names.length ? [...new Set(names)].join(', ') : clean(byline?.textContent);
+  return { title: title || undefined, author: author || undefined };
+}
+
 /** Run Readability on a clone of `doc` (never mutates the live page) and sanitize the result. */
 export function extractArticle(doc: Document, url: string): ExtractedArticle | null {
   const readerable = isProbablyReaderable(doc);
@@ -167,8 +195,9 @@ export function extractArticle(doc: Document, url: string): ExtractedArticle | n
     }
   }
   if (!leadImage && images.length) leadImage = images[0].n;
-  const title = (art.title || doc.title || '').replace(/\s+/g, ' ').trim();
-  const author = (art.byline || meta(doc, 'meta[name="author"]') || '').replace(/\s+/g, ' ').trim().replace(/^by\s+/i, '');
+  const site = siteMetadata(doc, url);
+  const title = (site.title || art.title || doc.title || '').replace(/\s+/g, ' ').trim();
+  const author = (site.author || art.byline || meta(doc, 'meta[name="author"]') || '').replace(/\s+/g, ' ').trim().replace(/^by\s+/i, '');
   return {
     url,
     title: title || 'Untitled article',

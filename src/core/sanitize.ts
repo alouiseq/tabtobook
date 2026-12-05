@@ -70,6 +70,65 @@ function isPlaceholder(src: string): boolean {
   return !src || src.startsWith('data:') || /\b(blank|spacer|placeholder|pixel)\.(gif|png)\b/i.test(src);
 }
 
+const TH_SCOPES = new Set(['col', 'colgroup', 'row', 'rowgroup']);
+// Valid HTML <time datetime> forms we keep: YYYY, YYYY-MM, YYYY-MM-DD, optional [T ]hh:mm[:ss[.sss]] and zone, or hh:mm[:ss].
+const DATETIME_RE =
+  /^(\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01])([T ]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,3})?)?(Z|[+-]\d{2}:?\d{2})?)?)?)?|([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,3})?)?)$/;
+
+/**
+ * Attribute values that are allowed by name but invalid by value fail EPUBCheck (RSC-005) and can make
+ * stricter readers or Send to Kindle reject the book. Seen live: Wikipedia's Maxwell's equations uses
+ * <th scope="column">. Normalize or drop such values; the element and its text always stay.
+ */
+export function fixAttrValues(el: Element, baseUrl: string): void {
+  const scope = el.getAttribute('scope');
+  if (scope !== null) {
+    const v = scope.trim().toLowerCase();
+    const norm = v === 'column' ? 'col' : v;
+    if (TH_SCOPES.has(norm)) el.setAttribute('scope', norm);
+    else el.removeAttribute('scope');
+  }
+  const colspan = el.getAttribute('colspan');
+  if (colspan !== null && !/^[1-9]\d{0,3}$/.test(colspan)) el.removeAttribute('colspan');
+  const dt = el.getAttribute('datetime');
+  if (dt !== null && !DATETIME_RE.test(dt.trim())) el.removeAttribute('datetime');
+  else if (dt !== null) el.setAttribute('datetime', dt.trim());
+  const cite = el.getAttribute('cite');
+  if (cite !== null) {
+    const abs = /\s/.test(cite.trim()) ? null : resolveUrl(cite.trim(), baseUrl);
+    if (abs && /^https?:/.test(abs)) el.setAttribute('cite', abs);
+    else el.removeAttribute('cite');
+  }
+}
+
+const BLOCKISH = new Set([
+  'p', 'div', 'section', 'article', 'aside', 'header', 'footer', 'main', 'nav', 'blockquote', 'pre', 'figure',
+  'figcaption', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'br', 'details', 'summary', 'address',
+]);
+
+/**
+ * Whitespace-separated word count that treats block boundaries as spaces. Plain textContent glues
+ * "<p>end.</p><p>Start</p>" into one word when a page has no newlines between blocks (AO3 does this:
+ * 909 counted vs 1,008 real words on a Dec 1 test work).
+ */
+export function countWords(root: Node): number {
+  const parts: string[] = [];
+  const walk = (n: Node) => {
+    if (n.nodeType === 3) {
+      parts.push(n.nodeValue || '');
+      return;
+    }
+    if (n.nodeType !== 1 && n.nodeType !== 11) return;
+    const block = n.nodeType === 1 && BLOCKISH.has((n as Element).localName);
+    if (block) parts.push(' ');
+    for (let c = n.firstChild; c; c = c.nextSibling) walk(c);
+    if (block) parts.push(' ');
+  };
+  walk(root);
+  return parts.join('').trim().split(/\s+/).filter(Boolean).length;
+}
+
 function resolveUrl(u: string, base: string): string | null {
   try {
     return new URL(u, base).href;
@@ -184,6 +243,7 @@ export function sanitizeArticle(input: string | Element, doc: Document, baseUrl:
         const v = c.getAttribute(n);
         if (v !== null && !/^\d{1,4}$/.test(v)) c.removeAttribute(n);
       }
+      fixAttrValues(c, baseUrl);
       walk(c);
     }
   }
@@ -195,7 +255,7 @@ export function sanitizeArticle(input: string | Element, doc: Document, baseUrl:
     if (!el.textContent?.trim() && !el.querySelector('img, br, hr, table')) el.remove();
   }
 
-  const words = (root.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+  const words = countWords(root);
   return { root, images, imagesFound, words };
 }
 

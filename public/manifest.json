@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TabToBook: Save Articles as EPUB for E-readers",
   "short_name": "TabToBook",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Turn any web article into a clean EPUB in one click. Fix the title, drop images, then send it to your e-reader. Runs on your device.",
   "minimum_chrome_version": "116",
   "action": {
